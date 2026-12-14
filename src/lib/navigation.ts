@@ -30,6 +30,7 @@ export type HeaderModel = {
   ctaLabel: string;
   callLabel: string;
   callName: string;
+  textLabel: string;
   openMenu: string;
   closeMenu: string;
   menuLabel: string;
@@ -65,6 +66,7 @@ export function headerModel(locale: Locale): HeaderModel {
     ctaLabel: d.headerCta,
     callLabel: d.call,
     callName: d.callName,
+    textLabel: d.text,
     openMenu: d.openMenu,
     closeMenu: d.closeMenu,
     menuLabel: d.nav.menu,

@@ -139,8 +139,18 @@ export function Header({ model }: { model: HeaderModel }) {
   }
 
   useEffect(() => {
+    setMenuOpen(false);
+    setServicesOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
     if (!menuOpen) return;
     firstMobileLinkRef.current?.focus();
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
+    };
   }, [menuOpen]);
 
   useEffect(() => {
@@ -157,6 +167,7 @@ export function Header({ model }: { model: HeaderModel }) {
   }, []);
 
   return (
+    <>
     <header className="site-header">
       <div className="header-inner">
         <Link href={model.homeHref} className="brand" aria-label={site.name}>
@@ -299,5 +310,20 @@ export function Header({ model }: { model: HeaderModel }) {
         </nav>
       </div>
     </header>
+
+      <nav className="mobile-bar" aria-label={model.ctaLabel}>
+        <a href={site.phoneTel}>
+          <Icon name="telephone" />
+          {model.callLabel}
+        </a>
+        <a href={site.phoneSms}>
+          <Icon name="chat-dots" />
+          {model.textLabel}
+        </a>
+        <Link className="btn btn-primary" href={model.ctaHref}>
+          {model.ctaLabel}
+        </Link>
+      </nav>
+    </>
   );
 }

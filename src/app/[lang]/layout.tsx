@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Barlow_Semi_Condensed, DM_Sans } from "next/font/google";
 import "bootstrap-icons/font/bootstrap-icons.css";
 import { t } from "@/content/copy";
@@ -23,6 +23,13 @@ const body = DM_Sans({
   variable: "--font-body",
   display: "swap",
 });
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#f7f4ed",
+};
 
 export function generateStaticParams() {
   return [{ lang: "en" }, { lang: "es" }];
