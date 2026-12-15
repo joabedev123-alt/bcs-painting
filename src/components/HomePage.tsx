@@ -4,103 +4,101 @@ import { publishedServices } from "@/content/catalog";
 import { t } from "@/content/copy";
 import { publishedProjects } from "@/content/projects";
 import { serviceCopy } from "@/content/service-copy";
-import { serviceImages } from "@/content/images";
-import { brandAssets, site, type Locale } from "@/content/site";
-import { aboutPath, contactPath, projectPath, serviceAreaPath, servicePath, servicesPath } from "@/lib/paths";
+import { heroImage, serviceImages } from "@/content/images";
+import type { Locale } from "@/content/site";
+import {
+  aboutPath,
+  contactPath,
+  projectPath,
+  serviceAreaPath,
+  servicePath,
+  servicesPath,
+} from "@/lib/paths";
 import { CtaBand } from "@/components/CtaBand";
 import { Icon } from "@/components/Icon";
 
 export function HomePage({ locale }: { locale: Locale }) {
   const d = t(locale);
-  const primary = publishedServices.filter((service) => service.group === "primary");
-  const extra = publishedServices.filter((service) => service.group === "complementary");
+  const services = publishedServices;
 
   return (
     <>
-      <section className="hero wrap">
-        <div className="hero-copy">
-          <p className="eyebrow">{d.hero.eyebrow}</p>
-          <h1>{d.hero.title}</h1>
-          <svg className="brush" viewBox="0 0 220 16" aria-hidden="true">
-            <path
-              d="M2 10c30-8 60-2 90-5 28-3 50 6 80 3 20-2 36-5 46-2"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="5"
-              strokeLinecap="round"
-            />
-          </svg>
-          <p className="lede">{d.hero.support}</p>
+      <section className="hero-banner">
+        <div className="hero-banner-media" aria-hidden="true">
+          <Image
+            src={heroImage.src}
+            alt=""
+            width={heroImage.width}
+            height={heroImage.height}
+            priority
+            sizes="100vw"
+            className="hero-banner-image"
+          />
+        </div>
+        <div className="hero-banner-overlay" aria-hidden="true" />
+        <div className="wrap hero-banner-content">
+          <p className="eyebrow hero-eyebrow">{d.hero.eyebrow}</p>
+          <h1 className="hero-title">
+            <span>{d.hero.titleLine1}</span>
+            <span>{d.hero.titleLine2}</span>
+          </h1>
+          <p className="hero-support">{d.hero.support}</p>
+          <ul className="hero-badges">
+            <li>
+              <Icon name="check-circle" />
+              {d.hero.badgeFree}
+            </li>
+            <li>
+              <Icon name="shield-check" />
+              {d.hero.badgeInsured}
+            </li>
+          </ul>
           <div className="hero-actions">
             <Link className="btn btn-primary" href={contactPath(locale)}>
               {d.hero.primary}
             </Link>
-            <Link className="btn btn-secondary" href={servicesPath(locale)}>
+            <Link className="btn btn-ghost" href={servicesPath(locale)}>
               {d.hero.secondary}
             </Link>
           </div>
-          <p className="hero-phone">
-            {d.hero.orCall}{" "}
-            <a href={site.phoneTel}>{site.phoneDisplay}</a>
-          </p>
         </div>
-        {brandAssets.originalLogo ? (
-          <figure className="hero-art">
-            <Image
-              src={brandAssets.originalLogo.src}
-              alt={brandAssets.originalLogo.alt[locale]}
-              width={brandAssets.originalLogo.width}
-              height={brandAssets.originalLogo.height}
-              priority
-              sizes="(max-width: 860px) 100vw, 46vw"
-            />
-            <figcaption>{d.hero.artCaption}</figcaption>
-          </figure>
-        ) : null}
       </section>
 
-      <section className="section section-white">
+      <section className="section section-surface">
         <div className="wrap">
-          <div className="section-head">
+          <div className="section-head section-head-center">
             <h2>{d.home.servicesTitle}</h2>
             <p>{d.home.servicesLead}</p>
           </div>
-          <ul className="cards cards-3">
-            {primary.map((service) => {
+          <ul className="service-grid">
+            {services.map((service) => {
               const copy = serviceCopy[service.id];
+              const image = serviceImages[service.id];
               return (
-                <li key={service.id} className="card">
-                  <div className="card-media">
-                    {serviceImages[service.id] ? (
-                      <Image
-                        src={serviceImages[service.id].src}
-                        alt={serviceImages[service.id].alt[locale]}
-                        width={serviceImages[service.id].width}
-                        height={serviceImages[service.id].height}
-                        sizes="(max-width: 980px) 100vw, 360px"
-                      />
-                    ) : (
-                      <Icon name={service.icon} />
-                    )}
-                  </div>
-                  <div className="card-body">
-                    <h3>{service.nav[locale]}</h3>
-                    <p>{copy.card[locale]}</p>
-                    <p className="audience">
-                      <span>
-                        <Icon name="house-door" />
-                        {d.residential}
+                <li key={service.id} className="service-card">
+                  <Link href={servicePath(locale, service.id)} className="service-card-link">
+                    <div className="service-card-media">
+                      {image ? (
+                        <Image
+                          src={image.src}
+                          alt={image.alt[locale]}
+                          width={image.width}
+                          height={image.height}
+                          sizes="(max-width: 980px) 100vw, 360px"
+                        />
+                      ) : (
+                        <Icon name={service.icon} />
+                      )}
+                    </div>
+                    <div className="service-card-body">
+                      <h3>{service.nav[locale]}</h3>
+                      <p>{copy.card[locale]}</p>
+                      <span className="text-link">
+                        {copy.cardLink[locale]}
+                        <Icon name="arrow-up-right" />
                       </span>
-                      <span>
-                        <Icon name="buildings" />
-                        {d.commercial}
-                      </span>
-                    </p>
-                    <Link className="text-link" href={servicePath(locale, service.id)}>
-                      {copy.cardLink[locale]}
-                      <Icon name="arrow-up-right" />
-                    </Link>
-                  </div>
+                    </div>
+                  </Link>
                 </li>
               );
             })}
@@ -108,10 +106,47 @@ export function HomePage({ locale }: { locale: Locale }) {
         </div>
       </section>
 
+      <section className="section section-navy">
+        <div className="wrap">
+          <div className="section-head section-head-center section-head-light">
+            <h2>{d.home.processTitle}</h2>
+            <p>{d.home.processLead}</p>
+          </div>
+          <ol className="process-grid">
+            {d.home.process.map((step, index) => (
+              <li key={step.title} className="process-card">
+                <span className="process-number">{index + 1}</span>
+                <h3>{step.title}</h3>
+                <p>{step.body}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="wrap">
+          <div className="section-head section-head-center">
+            <h2>{d.home.benefitsTitle}</h2>
+          </div>
+          <ul className="benefit-grid">
+            {d.home.benefits.map((item) => (
+              <li key={item.title} className="benefit-card">
+                <span className="benefit-icon" aria-hidden="true">
+                  <Icon name="check-lg" />
+                </span>
+                <h3>{item.title}</h3>
+                <p>{item.body}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
       {publishedProjects.length > 0 ? (
-        <section className="section">
+        <section className="section section-surface">
           <div className="wrap">
-            <div className="section-head">
+            <div className="section-head section-head-center">
               <h2>{d.projects.title}</h2>
               <p>{d.projects.listLead}</p>
             </div>
@@ -145,7 +180,7 @@ export function HomePage({ locale }: { locale: Locale }) {
       ) : null}
 
       <section className="section">
-        <div className="wrap split">
+        <div className="wrap company-contact">
           <div>
             <p className="eyebrow">{d.home.aboutEyebrow}</p>
             <h2>{d.home.aboutTitle}</h2>
@@ -155,90 +190,17 @@ export function HomePage({ locale }: { locale: Locale }) {
               <Icon name="arrow-up-right" />
             </Link>
           </div>
-          <div className="panel">
-            <h3>{d.home.checklistTitle}</h3>
-            <ul className="checklist">
-              {d.home.checklist.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <section className="section section-ice">
-        <div className="wrap">
-          <div className="section-head">
-            <h2>{d.home.extraTitle}</h2>
-            <p>{d.home.extraLead}</p>
-          </div>
-          <ul className="cards cards-2">
-            {extra.map((service) => {
-              const copy = serviceCopy[service.id];
-              return (
-                <li key={service.id} className="card">
-                  <div className="card-media card-media-quiet">
-                    {serviceImages[service.id] ? (
-                      <Image
-                        src={serviceImages[service.id].src}
-                        alt={serviceImages[service.id].alt[locale]}
-                        width={serviceImages[service.id].width}
-                        height={serviceImages[service.id].height}
-                        sizes="(max-width: 980px) 100vw, 520px"
-                      />
-                    ) : (
-                      <Icon name={service.icon} />
-                    )}
-                  </div>
-                  <div className="card-body">
-                    <h3>{service.nav[locale]}</h3>
-                    <p>{copy.card[locale]}</p>
-                    <Link className="text-link" href={servicePath(locale, service.id)}>
-                      {copy.cardLink[locale]}
-                      <Icon name="arrow-up-right" />
-                    </Link>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      </section>
-
-      <section className="section">
-        <div className="wrap split">
-          <div>
-            <p className="eyebrow">{d.home.areaEyebrow}</p>
-            <h2>{d.home.areaTitle}</h2>
-            <p>{d.home.areaLead}</p>
+          <div className="contact-panel">
+            <h3>{d.home.contactTitle}</h3>
+            <p>{d.home.contactLead}</p>
+            <Link className="btn btn-primary" href={contactPath(locale)}>
+              {d.hero.primary}
+            </Link>
             <Link className="text-link" href={serviceAreaPath(locale)}>
               {d.home.areaLink}
               <Icon name="arrow-up-right" />
             </Link>
           </div>
-          <ul className="region-list">
-            <li>
-              <Icon name="geo-alt" />
-              <div>
-                <strong>Massachusetts</strong>
-                <span>{d.area.primaryLabel}</span>
-              </div>
-            </li>
-            <li>
-              <Icon name="geo-alt" />
-              <div>
-                <strong>New Hampshire</strong>
-                <span>{d.area.consultLabel}</span>
-              </div>
-            </li>
-            <li>
-              <Icon name="geo-alt" />
-              <div>
-                <strong>Maine</strong>
-                <span>{d.area.consultLabel}</span>
-              </div>
-            </li>
-          </ul>
         </div>
       </section>
 

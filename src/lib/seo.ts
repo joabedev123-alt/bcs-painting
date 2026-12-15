@@ -66,7 +66,7 @@ export function businessJsonLd(locale: Locale) {
     "@type": "HousePainter",
     "@id": `${getSiteUrl()}/#business`,
     name: site.name,
-    slogan: "Quality Builds Trust",
+    slogan: site.slogan[locale],
     url: getSiteUrl(),
     telephone: "+1-978-896-2861",
     email: site.email,
@@ -74,6 +74,7 @@ export function businessJsonLd(locale: Locale) {
       locale === "en"
         ? "Residential and commercial painting in Massachusetts, including interior, exterior, and cabinet painting."
         : "Pintura residencial y comercial en Massachusetts, incluida la pintura interior, exterior y de gabinetes.",
+    inLanguage: locale === "es" ? "es-US" : "en-US",
     areaServed: {
       "@type": "AdministrativeArea",
       name: "Massachusetts",

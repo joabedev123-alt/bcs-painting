@@ -11,6 +11,12 @@ export function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
+  if (pathname === "/") {
+    const url = request.nextUrl.clone();
+    url.pathname = "/en";
+    return NextResponse.redirect(url);
+  }
+
   const segment = pathname.split("/").filter(Boolean)[0];
   if (segment && segment !== "en" && segment !== "es") {
     return new NextResponse("Not found", {

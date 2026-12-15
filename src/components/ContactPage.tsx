@@ -1,8 +1,7 @@
 import { t } from "@/content/copy";
 import { site, type Locale } from "@/content/site";
-import { isMailConfigured } from "@/lib/mail";
 import { breadcrumbItems } from "@/lib/navigation";
-import { EstimateForm } from "@/components/EstimateForm";
+import { LeadForm } from "@/components/LeadForm";
 import { Icon } from "@/components/Icon";
 import { PageHero } from "@/components/PageHero";
 
@@ -14,7 +13,6 @@ export function ContactPage({
   initialServiceId?: string;
 }) {
   const d = t(locale);
-  const formEnabled = isMailConfigured();
 
   return (
     <>
@@ -23,7 +21,7 @@ export function ContactPage({
         crumbs={breadcrumbItems(locale, { kind: "contact" })}
         eyebrow={d.contact.eyebrow}
         title={d.contact.title}
-        lede={formEnabled ? d.contact.lede : d.contact.directLede}
+        lede={d.contact.lede}
       />
       <section className="section section-white">
         <div className="wrap contact-grid">
@@ -61,36 +59,21 @@ export function ContactPage({
                 <a href={site.instagram} target="_blank" rel="noopener noreferrer">
                   <Icon name="instagram" />
                   <span>
-                    Instagram
-                    <strong>{d.instagram}</strong>
+                    {d.instagramLabel}
+                    <strong>{d.instagramHandle}</strong>
                   </span>
                 </a>
               </li>
             </ul>
-            <h2>{d.contact.include}</h2>
-            <ul className="checklist">
-              {d.contact.includeItems.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
           </aside>
           <div>
-            {formEnabled ? (
-              <>
-                <p className="form-intro">{d.contact.formLede}</p>
-                <EstimateForm
-                  key={initialServiceId ?? "none"}
-                  locale={locale}
-                  labels={d.form}
-                  initialServiceId={initialServiceId}
-                />
-              </>
-            ) : (
-              <div className="panel direct-panel">
-                <h2>{d.hero.primary}</h2>
-                <p>{d.contact.directLede}</p>
-              </div>
-            )}
+            <p className="form-intro">{d.contact.formLede}</p>
+            <LeadForm
+              key={initialServiceId ?? "none"}
+              locale={locale}
+              labels={d.form}
+              initialServiceId={initialServiceId}
+            />
           </div>
         </div>
       </section>

@@ -168,158 +168,146 @@ export function Header({ model }: { model: HeaderModel }) {
 
   return (
     <>
-    <header className="site-header">
-      <div className="header-inner">
-        <Link href={model.homeHref} className="brand" aria-label={site.name}>
-          {brandAssets.navbarLogo ? (
-            <Image
-              className="brand-logo"
-              src={brandAssets.navbarLogo.src}
-              width={brandAssets.navbarLogo.width}
-              height={brandAssets.navbarLogo.height}
-              alt=""
-              sizes="160px"
-              priority
-            />
-          ) : (
-            <>
-              <span className="brand-mark" aria-hidden="true">
-                BCS
-              </span>
-              <span className="brand-text">
-                <span className="brand-name">{site.name}</span>
-                <span className="brand-slogan">{model.slogan}</span>
-              </span>
-            </>
-          )}
-        </Link>
+      <header className="site-header">
+        <div className="header-inner">
+          <Link href={model.homeHref} className="brand" aria-label={site.name}>
+            {brandAssets.navbarLogo ? (
+              <Image
+                className="brand-logo"
+                src={brandAssets.navbarLogo.src}
+                width={brandAssets.navbarLogo.width}
+                height={brandAssets.navbarLogo.height}
+                alt=""
+                sizes="140px"
+                priority
+              />
+            ) : (
+              <>
+                <span className="brand-mark" aria-hidden="true">
+                  BCS
+                </span>
+                <span className="brand-text">
+                  <span className="brand-name">{site.name}</span>
+                  <span className="brand-slogan">{model.slogan}</span>
+                </span>
+              </>
+            )}
+          </Link>
 
-        <nav className="desktop-nav" aria-label={model.menuLabel}>
-          <ul>
-            {model.links.map((link) =>
-              link.id === "services" ? (
-                <li key={link.id}>
-                  <div
-                    className="nav-services"
-                    ref={servicesRef}
-                    onMouseEnter={() => setServicesOpen(true)}
-                    onMouseLeave={() => setServicesOpen(false)}
-                    onBlur={(event) => {
-                      if (!servicesRef.current?.contains(event.relatedTarget as Node | null)) {
-                        setServicesOpen(false);
-                      }
-                    }}
-                  >
+          <nav className="desktop-nav" aria-label={model.menuLabel}>
+            <ul>
+              {model.links.map((link) =>
+                link.id === "services" ? (
+                  <li key={link.id}>
+                    <div
+                      className="nav-services"
+                      ref={servicesRef}
+                      onMouseEnter={() => setServicesOpen(true)}
+                      onMouseLeave={() => setServicesOpen(false)}
+                      onBlur={(event) => {
+                        if (!servicesRef.current?.contains(event.relatedTarget as Node | null)) {
+                          setServicesOpen(false);
+                        }
+                      }}
+                    >
+                      <Link
+                        href={link.href}
+                        aria-current={isCurrent(pathname, link.href, link.id) ? "page" : undefined}
+                      >
+                        {link.label}
+                      </Link>
+                      <button
+                        type="button"
+                        aria-expanded={servicesOpen}
+                        aria-controls={servicesId}
+                        aria-label={model.servicesMenuLabel}
+                        onClick={() => setServicesOpen((open) => !open)}
+                      >
+                        <Icon name="chevron-down" />
+                      </button>
+                      <ul id={servicesId} hidden={!servicesOpen}>
+                        {model.serviceLinks.map((service) => (
+                          <li key={service.href}>
+                            <Link href={service.href} onClick={() => setServicesOpen(false)}>
+                              {service.label}
+                            </Link>
+                          </li>
+                        ))}
+                        <li>
+                          <Link href={model.allServices.href} onClick={() => setServicesOpen(false)}>
+                            {model.allServices.label}
+                          </Link>
+                        </li>
+                      </ul>
+                    </div>
+                  </li>
+                ) : (
+                  <li key={link.id}>
                     <Link
                       href={link.href}
                       aria-current={isCurrent(pathname, link.href, link.id) ? "page" : undefined}
                     >
                       {link.label}
                     </Link>
-                    <button
-                      type="button"
-                      aria-expanded={servicesOpen}
-                      aria-controls={servicesId}
-                      aria-label={model.servicesMenuLabel}
-                      onClick={() => setServicesOpen((open) => !open)}
-                    >
-                      <Icon name="chevron-down" />
-                    </button>
-                    <ul id={servicesId} hidden={!servicesOpen}>
+                  </li>
+                ),
+              )}
+            </ul>
+          </nav>
+
+          <div className="header-actions">
+            <Suspense fallback={<LanguageLinks model={model} search="" />}>
+              <LanguageLinksLive model={model} />
+            </Suspense>
+            <Link className="btn btn-primary header-cta" href={model.ctaHref}>
+              {model.ctaLabel}
+            </Link>
+            <button
+              ref={menuButtonRef}
+              type="button"
+              className="menu-toggle"
+              aria-expanded={menuOpen}
+              aria-controls={menuId}
+              onClick={() => setMenuOpen((open) => !open)}
+            >
+              <Icon name={menuOpen ? "x-lg" : "list"} />
+              <span className="sr-only">{menuOpen ? model.closeMenu : model.openMenu}</span>
+            </button>
+          </div>
+        </div>
+
+        <div id={menuId} className="mobile-panel" hidden={!menuOpen}>
+          <nav aria-label={model.menuLabel}>
+            <ul>
+              {model.links.map((link, index) => (
+                <li key={link.id}>
+                  <Link
+                    href={link.href}
+                    ref={index === 0 ? firstMobileLinkRef : undefined}
+                    aria-current={isCurrent(pathname, link.href, link.id) ? "page" : undefined}
+                    onClick={() => closeMenu(false)}
+                  >
+                    {link.label}
+                  </Link>
+                  {link.id === "services" ? (
+                    <ul>
                       {model.serviceLinks.map((service) => (
                         <li key={service.href}>
-                          <Link href={service.href} onClick={() => setServicesOpen(false)}>
+                          <Link href={service.href} onClick={() => closeMenu(false)}>
                             {service.label}
                           </Link>
                         </li>
                       ))}
-                      <li>
-                        <Link href={model.allServices.href} onClick={() => setServicesOpen(false)}>
-                          {model.allServices.label}
-                        </Link>
-                      </li>
                     </ul>
-                  </div>
+                  ) : null}
                 </li>
-              ) : (
-                <li key={link.id}>
-                  <Link
-                    href={link.href}
-                    aria-current={isCurrent(pathname, link.href, link.id) ? "page" : undefined}
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ),
-            )}
-          </ul>
-        </nav>
-
-        <div className="header-actions">
-          <Suspense fallback={<LanguageLinks model={model} search="" />}>
-            <LanguageLinksLive model={model} />
-          </Suspense>
-          <a className="header-call" href={site.phoneTel} aria-label={model.callName}>
-            <Icon name="telephone" />
-            <span>{model.callLabel}</span>
-          </a>
-          <Link className="btn btn-primary header-cta" href={model.ctaHref}>
-            {model.ctaLabel}
-          </Link>
-          <button
-            ref={menuButtonRef}
-            type="button"
-            className="menu-toggle"
-            aria-expanded={menuOpen}
-            aria-controls={menuId}
-            onClick={() => setMenuOpen((open) => !open)}
-          >
-            <Icon name={menuOpen ? "x-lg" : "list"} />
-            <span className="sr-only">{menuOpen ? model.closeMenu : model.openMenu}</span>
-          </button>
+              ))}
+            </ul>
+          </nav>
         </div>
-      </div>
-
-      <div id={menuId} className="mobile-panel" hidden={!menuOpen}>
-        <nav aria-label={model.menuLabel}>
-          <ul>
-            {model.links.map((link, index) => (
-              <li key={link.id}>
-                <Link
-                  href={link.href}
-                  ref={index === 0 ? firstMobileLinkRef : undefined}
-                  aria-current={isCurrent(pathname, link.href, link.id) ? "page" : undefined}
-                  onClick={() => closeMenu(false)}
-                >
-                  {link.label}
-                </Link>
-                {link.id === "services" ? (
-                  <ul>
-                    {model.serviceLinks.map((service) => (
-                      <li key={service.href}>
-                        <Link href={service.href} onClick={() => closeMenu(false)}>
-                          {service.label}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        </nav>
-      </div>
-    </header>
+      </header>
 
       <nav className="mobile-bar" aria-label={model.ctaLabel}>
-        <a href={site.phoneTel}>
-          <Icon name="telephone" />
-          {model.callLabel}
-        </a>
-        <a href={site.phoneSms}>
-          <Icon name="chat-dots" />
-          {model.textLabel}
-        </a>
         <Link className="btn btn-primary" href={model.ctaHref}>
           {model.ctaLabel}
         </Link>
